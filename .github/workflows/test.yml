@@ -1,0 +1,23 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Syntax check
+        run: for f in parser.js core.js match.js forms.js schemes.js tools/seed.js; do node --check "$f"; done
+      - name: Parser, scheme rule, matching and server tests
+        run: npm test
+      - name: Demo data generator runs
+        run: python server.py --db /tmp/ci.db --seed 50

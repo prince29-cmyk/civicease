@@ -1,0 +1,12 @@
+{
+  "name": "civicease",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Find the central and Tamil Nadu government schemes you qualify for, by voice, document scan or form.",
+  "scripts": {
+    "test": "node tests/parse.test.js && node tests/core.test.js && node tests/match.test.js && python -m unittest discover -s tests -p \"test_*.py\"",
+    "start": "python server.py",
+    "seed": "python server.py --seed 900"
+  },
+  "license": "MIT"
+}

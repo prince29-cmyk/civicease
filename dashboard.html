@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CivicEase coverage dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=PT+Sans:wght@400;700&family=Noto+Sans+Tamil:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b26);--ink:light-dark(#14133d,#ecebf8);--mute:light-dark(#55547a,#a9a8c8);--band:light-dark(#1b1a6b,#12114a);--sun:#f5b82e;--card:light-dark(#f4f3fb,#15153d);--line:light-dark(#d9d7ee,#2e2d60);--grid:light-dark(#e6e5f3,#24234d);--bar:light-dark(#4744c9,#8582f5);--field:light-dark(#fff,#0f0f30)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans","Noto Sans Tamil",system-ui,sans-serif}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;line-height:1.15;margin:0}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+header{background:var(--band);color:#fff}
+header .in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.brand{font:800 17px/1 Nunito,sans-serif;color:var(--sun);margin-bottom:12px}
+h1{font-size:clamp(28px,4vw,42px);font-weight:800}
+header p{margin:10px 0 0;color:#d9d8f5;max-width:62ch}
+header a{color:#fff;font-weight:700}
+main .in{display:grid;gap:28px}
+.filters{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.filters label{display:flex;gap:8px;align-items:center;font-weight:700;min-height:44px}
+select{font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--bar)}
+.note{background:var(--card);border-left:4px solid var(--sun);border-radius:8px;padding:12px 16px;margin:0}
+.kpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kpi{background:var(--card);border-radius:14px;padding:16px 18px}
+.kpi .l{color:var(--mute);font-size:15px}
+.kpi .v{font:800 34px/1.1 Nunito,sans-serif;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .s{color:var(--mute);font-size:14px;margin-top:4px}
+section.box{background:var(--card);border-radius:16px;padding:20px;display:grid;gap:12px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline}
+.head h2{font-size:21px}
+.sub{color:var(--mute);margin:2px 0 0;font-size:15px}
+.tbtn{font:700 14px/1 "PT Sans",sans-serif;background:none;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer}
+/* Bar chart: one series, so no legend; names on the left, values at the bar tips. */
+.chart{position:relative;display:grid;gap:2px}
+.row{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;min-height:30px;border-radius:6px;cursor:default}
+.row:hover,.row:focus-visible{background:var(--grid);outline:none}
+.row .nm{font-size:14px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{position:relative;height:30px;background:linear-gradient(to right,var(--grid) 1px,transparent 1px) 0 0/25% 100%}
+.track .b{position:absolute;left:0;top:7px;height:16px;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.track .t{position:absolute;top:5px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.axis{display:grid;grid-template-columns:150px 1fr;gap:10px;color:var(--mute);font-size:12px}
+.axis div:last-child{position:relative;height:16px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.axis span:first-child{transform:none}
+.axis span:last-child{transform:translateX(-100%)}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;z-index:5;max-width:260px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.mini{display:flex;align-items:center;gap:8px}
+.mini i{display:block;height:10px;background:var(--bar);border-radius:0 3px 3px 0;min-width:2px}
+.mini span{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.2em}
+.gaps{margin:0;padding-left:20px;display:grid;gap:8px}
+.cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.muted{color:var(--mute)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer p{max-width:85ch;margin:0 0 8px}
+[hidden]{display:none!important}
+@media(max-width:560px){.row,.axis{grid-template-columns:100px 1fr}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <div>
+      <div class="brand">CivicEase</div>
+      <h1>Where schemes aren’t reaching people</h1>
+      <p>Anonymous counts from people who used CivicEase and chose to share. Each record is one visit: which hand-checked schemes the person qualified for, and which they marked as applied.</p>
+    </div>
+    <a href="./">← Back to the scheme finder</a>
+  </div>
+</header>
+
+<main class="band">
+  <div class="in">
+    <div class="filters">
+      <label>District <select id="dist"><option value="">All of Tamil Nadu</option></select></label>
+      <label><input type="checkbox" id="demo" checked> Include demo data</label>
+    </div>
+    <p class="note" id="demoNote" hidden></p>
+    <p class="note" id="err" hidden>The dashboard needs the CivicEase server. Start it with <code>python server.py</code> and open this page from it.</p>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section class="box" id="distBox">
+      <div class="head">
+        <div><h2>Share of eligible scheme matches applied for, by district</h2><p class="sub">Lowest first. Hover or focus a bar for the counts.</p></div>
+        <button type="button" class="tbtn" id="distToggle" aria-pressed="false">Show as table</button>
+      </div>
+      <div id="distChart" class="chart" role="list"></div>
+      <div id="distTable" hidden></div>
+      <p class="sub" id="distHidden"></p>
+    </section>
+
+    <section class="box">
+      <div class="head"><div><h2>Biggest gaps</h2><p class="sub">District and scheme pairs with the most eligible people who haven’t applied.</p></div></div>
+      <ol class="gaps" id="gaps"></ol>
+    </section>
+
+    <section class="box">
+      <div class="head"><div><h2 id="schemeT">Schemes: eligible and applied</h2><p class="sub">Sorted by how many people qualified.</p></div></div>
+      <div style="overflow-x:auto"><table id="schemes"></table></div>
+    </section>
+
+    <section class="box">
+      <div class="head"><div><h2>Who is being missed</h2><p class="sub">Share of eligible scheme matches that were applied for, by group.</p></div></div>
+      <div class="cols" id="groups"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="band">
+  <div class="in">
+    <p>Privacy: nothing is recorded unless the visitor ticks “Share anonymous counts”. Records hold district, age group, gender, community, rural or urban, job type, income band, matching schemes and applied marks. No names, exact ages or incomes, documents, contact details or IP addresses. Any count below <span id="minCell">3</span> is hidden so individuals can’t be picked out.</p>
+    <p>“Applied” is what visitors marked themselves, not official application data. Eligibility uses CivicEase’s simplified rules.</p>
+  </div>
+</footer>
+<div class="tip" id="tip" hidden></div>
+
+<script src="core.js"></script>
+<script src="parser.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => n == null ? '–' : Number(n).toLocaleString('en-IN');
+const pct = r => r == null ? '–' : `${Math.round(r * 100)}%`;
+const D = Object.fromEntries((window.CivicParse?.DISTRICTS || []).map(d => [d.k, d.en]));
+const SN = Object.fromEntries((window.CivicCore?.SCHEMES || []).map(s => [s.id, s.n]));
+const dname = k => k === 'other' ? 'Outside Tamil Nadu' : k ? (D[k] || k) : 'District not given';
+const LABELS = {g: {f: 'Women', m: 'Men', t: 'Transgender', '': 'Not given'}, area: {rural: 'Rural', urban: 'Urban'},
+  cat: {gen: 'General', bc: 'BC', mbc: 'MBC', sc: 'SC', st: 'ST', min: 'Minority'}, age: {'': 'Not given'}};
+const GT = {g: 'Gender', age: 'Age group', area: 'Area', cat: 'Community'};
+
+$('dist').insertAdjacentHTML('beforeend', Object.entries(D).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join(''));
+
+function kpis(s){
+  const t = [
+    ['Eligibility checks', num(s.visits), s.visits == null ? `Fewer than ${s.min_cell}` : ''],
+    ['Eligible for at least one scheme', num(s.eligible_people), s.visits ? pct(s.eligible_people / s.visits) + ' of checks' : ''],
+    ['Scheme matches marked applied', num(s.applied_pairs), s.pairs != null ? `of ${num(s.pairs)} matches` : ''],
+    ['Reach', pct(s.reach), 'Applied ÷ eligible matches'],
+  ];
+  $('kpis').innerHTML = t.map(([l, v, sub]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${esc(sub)}</div></div>`).join('');
+}
+
+function districts(s){
+  $('distBox').hidden = !!s.dist;
+  if (s.dist) return;
+  const shown = s.districts.filter(d => !d.hidden && d.dist && d.dist !== 'other').sort((a, b) => a.reach - b.reach);
+  const hidden = s.districts.filter(d => d.hidden && d.dist && d.dist !== 'other').map(d => dname(d.dist));
+  const missing = Object.keys(D).filter(k => !s.districts.some(d => d.dist === k)).map(k => D[k]);
+  $('distChart').innerHTML = shown.length ? shown.map(d => {
+    const w = Math.max(0.5, d.reach * 100);
+    const lbl = `${dname(d.dist)}: ${pct(d.reach)} applied; ${num(d.applied)} of ${num(d.pairs)} eligible matches from ${num(d.visits)} checks`;
+    return `<div class="row" role="listitem" tabindex="0" aria-label="${esc(lbl)}" data-tip="${esc(`<b>${esc(dname(d.dist))}</b><br>${pct(d.reach)} of eligible matches applied<br>${num(d.applied)} applied of ${num(d.pairs)} matches<br>${num(d.visits)} checks, ${num(d.eligible_people)} people eligible`)}">
+      <span class="nm">${esc(dname(d.dist))}</span>
+      <div class="track"><div class="b" style="width:${w}%"></div><span class="t" style="${d.reach > 0.85 ? `right:${100 - w}%;margin-right:6px;color:#fff` : `left:calc(${w}% + 6px)`}">${pct(d.reach)}</span></div>
+    </div>`; }).join('') + `<div class="axis" aria-hidden="true"><div></div><div>${[0,25,50,75,100].map(v => `<span style="left:${v}%">${v}%</span>`).join('')}</div></div>`
+    : `<p class="muted">Not enough records yet.</p>`;
+  $('distTable').innerHTML = `<table><thead><tr><th>District</th><th class="n">Checks</th><th class="n">People eligible</th><th class="n">Eligible matches</th><th class="n">Applied</th><th class="n">Reach</th></tr></thead><tbody>${
+    shown.map(d => `<tr><td>${esc(dname(d.dist))}</td><td class="n">${num(d.visits)}</td><td class="n">${num(d.eligible_people)}</td><td class="n">${num(d.pairs)}</td><td class="n">${num(d.applied)}</td><td class="n">${pct(d.reach)}</td></tr>`).join('')}</tbody></table>`;
+  $('distHidden').textContent = [hidden.length ? `Hidden (fewer than ${s.min_cell} records): ${hidden.join(', ')}.` : '', missing.length ? `No records yet: ${missing.join(', ')}.` : ''].filter(Boolean).join(' ');
+}
+
+function gaps(s){
+  $('gaps').innerHTML = s.gaps.length ? s.gaps.map(g => `<li>In <b>${esc(dname(g.dist))}</b>, ${num(g.eligible)} people qualified for <b>${esc(SN[g.id] || g.id)}</b> but only ${num(g.applied)} applied (${pct(g.reach)}).</li>`).join('')
+    : `<li class="muted">Not enough records in any district yet.</li>`;
+}
+
+function schemes(s){
+  $('schemeT').textContent = `Schemes: eligible and applied${s.dist ? ' in ' + dname(s.dist) : ''}`;
+  const rows = s.schemes.filter(x => !x.hidden);
+  $('schemes').innerHTML = `<thead><tr><th>Scheme</th><th class="n">Eligible</th><th class="n">Applied</th><th>Reach</th></tr></thead><tbody>${
+    rows.map(x => `<tr><td>${esc(SN[x.id] || x.id)}</td><td class="n">${num(x.eligible)}</td><td class="n">${num(x.applied)}</td>
+      <td><div class="mini"><span>${pct(x.reach)}</span><i style="width:${Math.max(1, x.reach * 120)}px" aria-hidden="true"></i></div></td></tr>`).join('')
+    || `<tr><td colspan="4" class="muted">Not enough records yet.</td></tr>`}</tbody>`;
+}
+
+function groups(s){
+  $('groups').innerHTML = Object.entries(s.groups).map(([col, rows]) => `<div><h3 style="font-size:16px;margin-bottom:6px">${GT[col]}</h3><table><thead><tr><th></th><th class="n">Checks</th><th>Reach</th></tr></thead><tbody>${
+    rows.filter(r => r.reach != null).sort((a, b) => a.reach - b.reach).map(r => `<tr><td>${esc((LABELS[col] || {})[r.k] || r.k)}</td><td class="n">${num(r.visits)}</td>
+      <td><div class="mini"><span>${pct(r.reach)}</span><i style="width:${Math.max(1, r.reach * 90)}px" aria-hidden="true"></i></div></td></tr>`).join('') || '<tr><td class="muted">Not enough records.</td></tr>'}</tbody></table></div>`).join('');
+}
+
+async function load(){
+  try {
+    const q = new URLSearchParams({demo: $('demo').checked ? '1' : '0'});
+    if ($('dist').value) q.set('dist', $('dist').value);
+    const r = await fetch('api/stats?' + q, {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    const s = await r.json();
+    $('err').hidden = true;
+    $('minCell').textContent = s.min_cell;
+    $('demoNote').hidden = !s.demo_records;
+    $('demoNote').textContent = s.include_demo
+      ? `${num(s.demo_records)} of these ${num(s.demo_records + s.real_records)} records are synthetic demo data made for testing (the “applied” rates in them are made up). Untick “Include demo data” to see only real visits (${num(s.real_records)}).`
+      : `Showing only real visits (${num(s.real_records)}). ${num(s.demo_records)} demo records are left out.`;
+    kpis(s); districts(s); gaps(s); schemes(s); groups(s);
+  } catch { $('err').hidden = false; }
+}
+
+// Tooltip: whole row is the hit target; follows the pointer, or sits by the focused row.
+const tip = $('tip');
+const showTip = (el, x, y) => { tip.innerHTML = el.dataset.tip; tip.hidden = false; const w = tip.offsetWidth; tip.style.left = Math.min(innerWidth - w - 8, x + 14) + 'px'; tip.style.top = (y + 14) + 'px'; };
+$('distChart').addEventListener('pointermove', e => { const r = e.target.closest('.row'); r ? showTip(r, e.clientX, e.clientY) : (tip.hidden = true); });
+$('distChart').addEventListener('pointerleave', () => tip.hidden = true);
+$('distChart').addEventListener('focusin', e => { const r = e.target.closest('.row'); if (r) { const b = r.getBoundingClientRect(); showTip(r, b.left + 150, b.bottom - 14); } });
+$('distChart').addEventListener('focusout', () => tip.hidden = true);
+$('distToggle').addEventListener('click', () => {
+  const t = $('distTable').hidden; $('distTable').hidden = !t; $('distChart').hidden = t;
+  $('distToggle').setAttribute('aria-pressed', t); $('distToggle').textContent = t ? 'Show as chart' : 'Show as table';
+});
+$('dist').addEventListener('change', load);
+$('demo').addEventListener('change', load);
+load();
+}
+</script>
+</body>
+</html>
