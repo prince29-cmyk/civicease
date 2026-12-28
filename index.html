@@ -118,6 +118,15 @@ dialog::backdrop{background:#0b0b26cc}
 .gopts button{font:700 16px/1.25 INR,"PT Sans","Noto Sans Tamil",sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:52px;cursor:pointer;text-align:start}
 .gopts .okall{grid-column:1/-1;background:var(--sun);border-color:var(--sun);color:#14133d}
 .gopts .okall b{background:#14133d;color:var(--sun)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px;margin:8px 0}.grid2 .w{grid-column:1/-1}
+.fam{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.fam li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px}
+.fm{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.fm h4{margin:0 0 6px}.fm ul{margin:0;padding-left:18px}.fm li{margin:4px 0}
+.apps{list-style:none;padding:0;margin:0;display:grid;gap:10px}.apps li{padding:10px 12px;border:1.5px solid var(--line);border-radius:12px}.apps li.due{border-color:var(--sun)}
+.duemsg{margin:6px 0;font-weight:700}.apps .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.ck{display:block;color:var(--mute);font-size:13px;margin-top:6px}.ck.old{color:var(--coral);font-weight:700}
+.hl{display:block;margin:4px 0}.offices{list-style:none;padding:0;margin:6px 0;display:grid;gap:6px}#office h4{margin:12px 0 4px}
+.ckrow{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-top:6px}.ckrow .ck{margin:0}
+.rep{font:inherit;font-size:13px;background:none;border:0;padding:4px 0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:32px}.rep:hover{color:var(--ink)}.rr{border:0;padding:0;margin:8px 0}.rr legend{font-weight:700;margin-bottom:4px}.simp{min-height:44px}
 .reader{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:20;width:min(760px,calc(100% - 24px));background:var(--card);color:var(--ink);border:2px solid var(--band);border-radius:16px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .reader p{margin:0 0 8px}.reader #rdNow{font-weight:700;font-size:17px}.reader .row{flex-wrap:wrap;gap:8px}
 .card.reading{outline:3px solid var(--sun);outline-offset:3px}
@@ -290,6 +299,13 @@ body.kiosk{font-size:112%}body.kiosk .btn{min-height:56px;font-size:18px}body.ki
         <label class="f w"><span data-t="dis">Disability</span><select id="dis"><option value="none" data-t="dN">None</option><option value="40" data-t="d40">40% to 79%</option><option value="80" data-t="d80">80% or more</option></select></label>
       </fieldset>
 
+      <fieldset id="famSet">
+        <legend data-t="s6">Your family</legend>
+        <p class="hint" data-t="famHint">Add family members to see schemes for them too, such as a pension for a parent or a scholarship for a child.</p>
+        <ul class="fam" id="famList"></ul>
+        <div class="row"><button type="button" class="btn sec" id="famAdd" data-t="famAdd">＋ Add a family member</button></div>
+      </fieldset>
+
       <div class="privacy">
         <label class="chk1"><input type="checkbox" id="remember"><span data-t="remember">Remember my details on this device</span></label>
         <p class="hint" data-t="rememberHint">Leave this off on shared computers, such as at an e-Sevai centre. Your details are then cleared when the browser is closed.</p>
@@ -317,8 +333,10 @@ body.kiosk{font-size:112%}body.kiosk .btn{min-height:56px;font-size:18px}body.ki
           <button type="button" class="btn sec nokiosk" id="shareSms" data-t="shareSms">Send as SMS</button>
           <button type="button" class="btn sec nokiosk" id="shareAny" data-t="shareAny" hidden>Share…</button>
           <button type="button" class="btn sec" id="shareQr" data-t="shareQr">QR code to scan</button>
+          <label class="chk1 simp"><input type="checkbox" id="simple" checked><span data-t="simple">Simple words</span></label>
           <span id="copied" aria-live="polite"></span>
         </div>
+        <section class="panel" id="apps" hidden><h3 data-t="appsT">My applications</h3><ul class="apps" id="appList"></ul></section>
         <div class="filters" id="filters" role="group" aria-label="Filter by type"></div>
         <h3 class="sh" id="hCore" data-t="hCore">Checked by CivicEase</h3>
         <div class="list" id="list"></div>
@@ -328,10 +346,11 @@ body.kiosk{font-size:112%}body.kiosk .btn{min-height:56px;font-size:18px}body.ki
           <div class="row"><button type="button" class="btn pri" id="sheetAll" data-t="sheetAllBtn">Application sheets for all my schemes</button></div>
           <div class="cl">
             <div><h4 data-t="hDocs">Documents</h4><ul class="docs" id="docList"></ul></div>
-            <div><h4 data-t="hWhere">Where to apply</h4><ul class="places" id="placeList"></ul></div>
+            <div><h4 data-t="hWhere">Where to apply</h4><ul class="places" id="placeList"></ul><div id="office"></div></div>
           </div>
         </section>
 
+        <section class="panel" id="famRes" hidden><h3 data-t="famResT">For your family</h3><p class="hint" data-t="famResHint">Schemes your family members may get, beyond your own list.</p><div id="famOut"></div></section>
         <section class="panel" id="near">
           <h3 class="sh" data-t="hNear">Almost a match</h3>
           <p class="hint" data-t="nearHint">One different answer would make you eligible. Check that these answers are right.</p>
@@ -379,6 +398,12 @@ body.kiosk{font-size:112%}body.kiosk .btn{min-height:56px;font-size:18px}body.ki
   </div>
 </dialog>
 
+<div id="askRead" class="reader" hidden role="region" aria-labelledby="arQ">
+  <p id="arQ" data-t="askReadQ">Shall I read your schemes one by one?</p>
+  <div class="row"><button type="button" class="btn pri sm" id="arYes" data-t="arYes">Yes, read them</button><button type="button" class="btn sec sm" id="arNo" data-t="arNo">No, thanks</button></div>
+  <p id="arHeard" class="heard" aria-live="polite"></p>
+</div>
+
 <div id="reader" class="reader" hidden role="region" aria-labelledby="rdNow">
   <p id="rdNow"></p>
   <div class="row">
@@ -406,6 +431,54 @@ body.kiosk{font-size:112%}body.kiosk .btn{min-height:56px;font-size:18px}body.ki
     <p id="idleTxt"></p>
     <div class="row"><button type="button" class="btn pri" id="idleStay" data-t="idleStay">I’m still here</button><button type="button" class="btn sec" id="idleClear" data-t="idleClear">Finish and clear</button></div>
   </div>
+</dialog>
+
+<dialog id="famDlg" aria-labelledby="famT">
+  <form class="gq" id="famForm">
+    <div class="gtop"><h2 id="famT" data-t="famT">Family member</h2><button type="button" class="x" id="famClose" aria-label="Close">×</button></div>
+    <div class="grid2">
+      <label class="f"><span data-t="famRel">Relation</span><select id="fmRel"><option value="spouse" data-t="rel_spouse">Husband or wife</option><option value="son" data-t="rel_son">Son</option><option value="daughter" data-t="rel_daughter">Daughter</option><option value="father" data-t="rel_father">Father</option><option value="mother" data-t="rel_mother">Mother</option><option value="grand" data-t="rel_grand">Grandparent</option><option value="other" data-t="rel_other">Other</option></select></label>
+      <label class="f"><span data-t="famName">Name (optional)</span><input id="fmName" autocomplete="off" maxlength="40"></label>
+      <label class="f"><span data-t="age">Age</span><input id="fmAge" type="number" min="0" max="120" inputmode="numeric"></label>
+      <label class="f"><span data-t="gender">Gender</span><select id="fmG"></select></label>
+      <label class="f w"><span data-t="occ">Occupation</span><select id="fmOcc"></select></label>
+      <label class="f"><span data-t="mar">Marital status</span><select id="fmMar"></select></label>
+      <label class="f"><span data-t="dis">Disability</span><select id="fmDis"></select></label>
+    </div>
+    <label class="chk1"><input type="checkbox" id="fmGs"><span data-t="famGs">Studies (or studied) classes 6 to 12 in a government school</span></label>
+    <label class="chk1"><input type="checkbox" id="fmPreg"><span data-t="famPreg">Pregnant</span></label>
+    <p class="hint" data-t="famShared">Family income, ration card, community and house details are taken from your own answers.</p>
+    <div class="row"><button class="btn pri" data-t="famSave">Save</button><button type="button" class="btn sec" id="famDel" data-t="famDel">Remove</button></div>
+  </form>
+</dialog>
+
+<dialog id="appDlg" aria-labelledby="appT">
+  <form class="gq" id="appForm">
+    <div class="gtop"><h2 id="appT"></h2><button type="button" class="x" id="appClose" aria-label="Close">×</button></div>
+    <p data-t="appHint">Write down the number on your acknowledgement slip so you can check the status later. You can leave it empty.</p>
+    <label class="f"><span data-t="appNoL">Application or acknowledgement number</span><input id="appNo" maxlength="40" autocomplete="off"></label>
+    <label class="f"><span data-t="appDateL">Date you applied</span><input id="appDate" type="date"></label>
+    <p class="hint" data-t="appPriv">Kept only in this browser, like your other answers.</p>
+    <div class="row"><button class="btn pri" data-t="appSave">Save</button><button type="button" class="btn sec" id="appCancel" data-t="appCancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="repDlg" aria-labelledby="repT">
+  <form class="gq" id="repForm">
+    <div class="gtop"><h2 id="repT" data-t="repT">Report wrong information</h2><button type="button" class="x" id="repClose" aria-label="Close">×</button></div>
+    <p id="repName" class="who"></p>
+    <fieldset class="rr"><legend data-t="repWhat">What is wrong?</legend>
+      <label class="chk1"><input type="radio" name="rr" value="elig" required><span data-t="rElig">Who can apply is wrong</span></label>
+      <label class="chk1"><input type="radio" name="rr" value="benefit"><span data-t="rBen">The benefit or amount is wrong</span></label>
+      <label class="chk1"><input type="radio" name="rr" value="link"><span data-t="rLink">The link doesn’t work</span></label>
+      <label class="chk1"><input type="radio" name="rr" value="closed"><span data-t="rClosed">The scheme has closed or been renamed</span></label>
+      <label class="chk1"><input type="radio" name="rr" value="other"><span data-t="rOther">Something else</span></label>
+    </fieldset>
+    <label class="f w"><span data-t="repNoteL">What should it say? (optional)</span><textarea id="repNote" maxlength="300" rows="3"></textarea></label>
+    <p class="hint" data-t="repPriv">Don’t write your name, Aadhaar, phone number or other personal details here.</p>
+    <div class="row"><button class="btn pri" data-t="repSend">Send report</button></div>
+    <p id="repState" aria-live="polite"></p>
+  </form>
 </dialog>
 
 <dialog id="sheet" aria-labelledby="sheetT">
@@ -456,7 +529,14 @@ const TA = {
   mic:'பேசத் தொடங்கு', slangL:'பேசும் மொழி', or:'அல்லது ஒரு வாக்கியம் தட்டச்சு செய்யுங்கள்', fill:'படிவத்தை நிரப்பு',
   scanT:'அல்லது ஒரு ஆவணத்தை ஸ்கேன் செய்யுங்கள்', scanHint:'ஆதார் அட்டை, வருமானச் சான்றிதழ், சாதிச் சான்றிதழ் அல்லது குடும்ப அட்டை. புகைப்படம் இந்தச் சாதனத்திலேயே படிக்கப்படும், எங்கும் பதிவேற்றப்படாது; ஆதார் எண் புறக்கணிக்கப்படும்.',
   scanBtn:'புகைப்படம் எடு / தேர்வு செய்',
-  s0:'நீங்கள் தேடுவது', cmdHint:'நீங்கள் சொல்லலாம்: “மீண்டும்”, “தவிர்”, “முந்தைய”, “நிறுத்து”, அல்லது “வயதை மாற்று”.', shareWa:'WhatsApp-இல் அனுப்பு', shareSms:'SMS ஆக அனுப்பு', shareAny:'பகிர்…', shareQr:'ஸ்கேன் செய்ய QR குறியீடு',
+  s0:'நீங்கள் தேடுவது', askReadQ:'உங்கள் திட்டங்களை ஒவ்வொன்றாகப் படிக்கட்டுமா?', arYes:'ஆம், படியுங்கள்', arNo:'வேண்டாம், நன்றி', s6:'உங்கள் குடும்பம்', famHint:'குடும்ப உறுப்பினர்களைச் சேர்த்து அவர்களுக்கான திட்டங்களையும் பாருங்கள், உதாரணம்: பெற்றோருக்கு ஓய்வூதியம், குழந்தைக்குக் கல்வி உதவித்தொகை.', famAdd:'＋ குடும்ப உறுப்பினரைச் சேர்',
+  appsT:'என் விண்ணப்பங்கள்', famResT:'உங்கள் குடும்பத்துக்கு', famResHint:'உங்கள் பட்டியலைத் தவிர, குடும்பத்தினர் பெறக்கூடிய திட்டங்கள்.', simple:'எளிய சொற்களில்', famT:'குடும்ப உறுப்பினர்', famRel:'உறவு',
+  rel_spouse:'கணவர் அல்லது மனைவி', rel_son:'மகன்', rel_daughter:'மகள்', rel_father:'அப்பா', rel_mother:'அம்மா', rel_grand:'தாத்தா / பாட்டி', rel_other:'மற்றவர்',
+  famName:'பெயர் (விருப்பம்)', famGs:'6 முதல் 12 வகுப்பு வரை அரசுப் பள்ளியில் படிக்கிறார் / படித்தார்', famPreg:'கர்ப்பமாக உள்ளார்', famShared:'குடும்ப வருமானம், குடும்ப அட்டை, சமூகம், வீடு விவரங்கள் உங்கள் பதில்களிலிருந்து எடுக்கப்படும்.',
+  famSave:'சேமி', famDel:'நீக்கு', appHint:'பின்னர் நிலையைச் சரிபார்க்க, ஒப்புகைச் சீட்டில் உள்ள எண்ணை எழுதுங்கள். காலியாகவும் விடலாம்.', appNoL:'விண்ணப்ப / ஒப்புகை எண்', appDateL:'விண்ணப்பித்த தேதி',
+  appPriv:'உங்கள் மற்ற பதில்களைப் போலவே இந்த உலாவியில் மட்டும் வைக்கப்படும்.', appSave:'சேமி', appCancel:'ரத்து', repT:'தவறான தகவலைத் தெரிவி', repWhat:'என்ன தவறு?', rElig:'யார் விண்ணப்பிக்கலாம் என்பது தவறு',
+  rBen:'பயன் அல்லது தொகை தவறு', rLink:'இணைப்பு வேலை செய்யவில்லை', rClosed:'திட்டம் நிறுத்தப்பட்டது / பெயர் மாறியது', rOther:'வேறு ஏதாவது', repNoteL:'சரியானது என்ன? (விருப்பம்)',
+  repPriv:'உங்கள் பெயர், ஆதார், கைபேசி எண் போன்ற தனிப்பட்ட விவரங்களை இங்கே எழுதாதீர்கள்.', repSend:'அனுப்பு', cmdHint:'நீங்கள் சொல்லலாம்: “மீண்டும்”, “தவிர்”, “முந்தைய”, “நிறுத்து”, அல்லது “வயதை மாற்று”.', shareWa:'WhatsApp-இல் அனுப்பு', shareSms:'SMS ஆக அனுப்பு', shareAny:'பகிர்…', shareQr:'ஸ்கேன் செய்ய QR குறியீடு',
   rdPrev:'◀ முந்தையது', rdMore:'மேலும் விவரம்', rdApply:'எப்படி விண்ணப்பிப்பது', rdNext:'அடுத்தது ▶', rdStop:'நிறுத்து', qrT:'இந்தப் பட்டியலை உங்களுடன் எடுத்துச் செல்ல ஸ்கேன் செய்யுங்கள்',
   qrHint:'கைபேசி கேமராவைத் திறந்து இந்தக் குறியீட்டை நோக்கிப் பிடியுங்கள். திட்டப் பெயர்கள் கைபேசியில் தெரியும். இணையம் வழியாக எதுவும் அனுப்பப்படாது.', idleT:'நீங்கள் இன்னும் இருக்கிறீர்களா?', idleStay:'நான் இருக்கிறேன்', idleClear:'முடித்து அழி',
   kioskOn:'பொதுக் கணினியில் பயன்படுத்த (இ-சேவை மையங்களுக்கான கியோஸ்க் முறை)', kioskOff:'கியோஸ்க் முறையை நிறுத்து', kioskBar:'பொதுக் கணினி: 2 நிமிடம் பயன்படுத்தாவிட்டால் உங்கள் விவரங்கள் அழிக்கப்படும்.', kioskClear:'முடித்து இப்போதே அழி', sector:'எந்தத் துறைக்கான திட்டங்கள்', secAll:'அனைத்துத் துறைகளும்', secHealth:'சுகாதாரம்', secHousing:'வீடு', secMoney:'ஓய்வூதியம் & உதவித்தொகை', secEdu:'கல்வி', secFarm:'விவசாயம்', secWomen:'பெண்கள் & குழந்தைகள்', secWork:'வேலை & தொழில்', secInsure:'காப்பீடு',
@@ -553,7 +633,7 @@ const reasonText = ([c, ...a]) => c==='age' ? T('r_age')(a[0], a[1]) : c==='inc'
 const tagRow = (by, c, extra) => `<div class="tag"><span class="${by==='tn'?'tn':''}">${esc(T(by==='tn'?'tnb':'central'))}</span><span>${esc(T(c))}</span>${extra}</div>`;
 const whyList = why => why.length ? `<div><span class="lbl">${esc(T('why'))}</span><ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>` : '';
 const nameOf = s => lang==='ta' ? (s.ta || s.nt || s.n) : s.n;
-const benefitOf = s => s.b && typeof s.b === 'object' ? X(s.b) : (lang==='ta' && s.bt) || s.b;
+const benefitOf = s => s.b && typeof s.b === 'object' ? X(s.b) : simpleOn() ? simpleBen(s) : fullBen(s);
 
 function render(keepPage){
   if (keepPage !== true) shownMore = PAGE;
@@ -594,8 +674,9 @@ function render(keepPage){
       <p class="ben">${esc(benefitOf(s))}</p>
       ${whyList(s.why)}
       ${s.d.length ? `<small><span class="lbl">${esc(T('docs'))}:</span> ${esc(s.d.map(d => X(CORE.DOCS[d])).join(', '))}</small>` : ''}
-      ${s.fit ? deadlineHtml(s) : ''}
+      ${s.fit ? deadlineHtml(s) : ''}${s.fit ? helpHtml(s) : ''}
       <a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(T('apply'))} →</a>
+      <div class="ckrow">${ckHtml(s)}${reportBtn(s.id, s.n)}</div>
       <div class="acts"><button type="button" class="btn sec sm" data-sheet="${s.id}">${esc(T('sheetBtn'))}</button>${s.fit ? `<button type="button" class="btn sec sm" data-applied="${s.id}" aria-pressed="${applied.has(s.id)}">${esc(applied.has(s.id) ? T('appliedYes') : T('appliedBtn'))}</button>` : ''}</div>
     </article>`).join('') || (rowsBig.length ? '' : `<p class="empty">${esc(T('empty'))}</p>`);
   $('hCore').hidden = !rowsCore.length;
@@ -604,6 +685,7 @@ function render(keepPage){
   const cl = M.checklist(lastCore.map(s => ({s})));
   $('check').hidden = !lastCore.length || !!q;
   $('docList').innerHTML = cl.docs.map(({key, list}) => `<li><label><input type="checkbox" id="doc-${key}"><span>${esc(X(CORE.DOCS[key]))} <small>${esc(T('forSchemes')(list.length))}</small></span></label></li>`).join('');
+  setTimeout(() => { renderOffices(cl); renderApps(); renderFamily(); });
   $('placeList').innerHTML = cl.places.map(({key, list}) => `<li><b>${esc(X(CORE.PLACES[key]))}</b><br><small>${esc(list.map(nameOf).join(', '))}</small></li>`).join('');
 
   // Almost a match
@@ -615,10 +697,11 @@ function render(keepPage){
   $('more').innerHTML = rowsBig.slice(0, shownMore).map(s => `<article class="card" data-rid="${esc(s.n)}">
       ${tagRow(s.lv, s.c, fitTag(s))}
       <h3>${esc(nameOf(s))}${lang==='ta' && s.nt ? `<small>${esc(s.n)}</small>` : ''}</h3>
-      <p class="ben2">${esc(benefitOf(s))}</p>
+      <p class="ben2">${esc(benefitOf(s))}</p>${simpleOn() && benefitOf(s) !== fullBen(s) ? `<details><summary>${esc(T('fullDetails'))}</summary><p>${esc(fullBen(s))}</p></details>` : ''}
       ${whyList(s.why)}
       ${s.e ? `<details><summary>${esc(T('who'))}</summary><p>${esc((lang==='ta' && s.et) || s.e)}</p></details>` : ''}
       <a href="${esc(findUrl(s.n))}" target="_blank" rel="noopener">${esc(T('find'))} →</a>
+      <div class="ckrow"><small class="ck">${esc(T('notChecked'))}</small>${reportBtn('', s.n)}</div>
     </article>`).join('');
   $('hMore').hidden = $('moreNote').hidden = !rowsBig.length && !!BIG.length;
   if (!BIG.length) $('moreNote').textContent = T('noData');
@@ -912,6 +995,16 @@ const QS = [
   {f:'lpg', sec:['women','housing'], type:'yesno', q:L('Does your home have an LPG gas connection?', 'உங்கள் வீட்டில் LPG எரிவாயு இணைப்பு உள்ளதா?')},
   {f:'dis', sec:['health','housing','money','edu','women','work','insure'], type:'choice', q:L('Do you have a disability?', 'உங்களுக்கு மாற்றுத்திறன் உள்ளதா?')},
 ];
+Object.assign(UI.en, {ckOn:d=>`Checked by CivicEase on ${d}`, ckOld:d=>`Last checked ${d}, over 6 months ago: confirm on the official site`, notChecked:'From the national list, not checked by hand',
+  repBtn:'Report wrong information', repT:'Report wrong information', repThanks:'Thank you. Your report was sent to the CivicEase team.', repCopied:'This copy isn’t connected to the CivicEase server, so the report was copied. Paste it in a message to the team.',
+  repOffline:'This copy isn’t connected to the CivicEase server. Please tell the team about the problem.',
+  helpline:'Helpline', chooseDist:'Choose your district to see offices near you.', chooseDistBtn:'Choose district', findNear:p=>`Find the nearest: ${p}`, distSite:d=>`${d} district website`,
+  collectorate:'District Collectorate on the map', cmHelp:'Tamil Nadu CM Helpline', nearT:d=>`Near you in ${d}`, mapNote:'Map links open Google Maps with your district name.',
+  appT:n=>`Applied for ${n}`, appOn:d=>`Applied on ${d}`, appNoDate:'Applied', appNum:'Number', appDue:n=>`${n} days since you applied. Time to check the status, or ask at the office where you applied.`,
+  appWait:n=>`Check the status in about ${n} days.`, checkStatus:'Check status', appEdit:'Edit', remind30:'Remind me in 30 days', statusCal:n=>`Check application status: ${n}`,
+  rel_spouse:'Husband or wife', rel_son:'Son', rel_daughter:'Daughter', rel_father:'Father', rel_mother:'Mother', rel_grand:'Grandparent', rel_other:'Family member',
+  famNone:'No extra hand-checked schemes beyond your own list yet. Add their occupation or other details to check more.', famBig:n=>`${n} more from the national list`, fullDetails:'Full details'});
+Object.assign(UI.en, {askRead:'Shall I read your schemes one by one? Say yes or no.', noRead:'OK. To hear them later, tap Read results aloud.'});
 Object.assign(UI.en, {rdNum:(i,n)=>`Scheme ${i} of ${n}.`, rdIntro:'I will read your schemes one by one.', rdAsk:'Say next, more details, how to apply, or stop.', rdAskShort:'Say next, more, apply, or stop.',
   rdEnd:'That was the last scheme. Tap a card to see it again.', rdEmpty:'No schemes match yet. Answer more questions to see schemes.', rdWhere:'Where to apply', rdSite:'The official website link is on the card.',
   rdBigApply:'Open the official site link on the card, or ask at your nearest e-Sevai centre.', rdBye:'OK, stopped.', rdTap:'Tap a button, or say nothing and use the buttons.',
@@ -920,6 +1013,16 @@ Object.assign(UI.en, {rdNum:(i,n)=>`Scheme ${i} of ${n}.`, rdIntro:'I will read 
   cantChange:'That question isn’t needed for your answers.', checkStep:'Check your answers', checkQ:'Are these answers right?', checkOk:'Yes, show my schemes',
   checkHint:'Say or type “yes”, or what to change (e.g. “age”)', checkSay:'Please check your answers.', checkAsk:'Is this right? Say yes, or say what to change, for example: age.',
   whichQ:'Which answer do you want to change? Say for example: age, income or district.', repeating:'🔁 Asking the question again…', asking:'🔊 Asking… please wait', speakNow:'🎤 Speak now', sayYesNo:'Say yes or no.', choices:'Choices', okSay:v => `OK, ${v}.`, typeHint:'Type your answer, or the number of a choice', handsOn:'Voice answers on', noVoiceRead:'This device can’t read Tamil aloud, so please read the question on screen and answer by speaking or typing.'});
+Object.assign(UI.ta, {ckOn:d=>`CivicEase சரிபார்த்தது: ${d}`, ckOld:d=>`கடைசியாகச் சரிபார்த்தது ${d}, 6 மாதங்களுக்கு மேல் ஆகிவிட்டது: அதிகாரப்பூர்வ தளத்தில் உறுதி செய்யுங்கள்`, notChecked:'தேசியப் பட்டியலிலிருந்து; கையால் சரிபார்க்கப்படவில்லை',
+  repBtn:'தவறான தகவலைத் தெரிவி', repT:'தவறான தகவலைத் தெரிவி', repThanks:'நன்றி. உங்கள் தகவல் CivicEase குழுவுக்கு அனுப்பப்பட்டது.', repCopied:'இந்தப் பதிப்பு CivicEase சர்வருடன் இணைக்கப்படவில்லை; தகவல் நகலெடுக்கப்பட்டது. குழுவுக்குச் செய்தியாக ஒட்டி அனுப்புங்கள்.',
+  repOffline:'இந்தப் பதிப்பு CivicEase சர்வருடன் இணைக்கப்படவில்லை. பிழையைக் குழுவிடம் தெரிவியுங்கள்.',
+  helpline:'உதவி எண்', chooseDist:'அருகிலுள்ள அலுவலகங்களைப் பார்க்க உங்கள் மாவட்டத்தைத் தேர்ந்தெடுங்கள்.', chooseDistBtn:'மாவட்டத்தைத் தேர்ந்தெடு', findNear:p=>`அருகிலுள்ளதைக் கண்டுபிடி: ${p}`, distSite:d=>`${d} மாவட்ட இணையதளம்`,
+  collectorate:'மாவட்ட ஆட்சியர் அலுவலகம் (வரைபடத்தில்)', cmHelp:'தமிழ்நாடு முதலமைச்சர் உதவி மையம்', nearT:d=>`${d} மாவட்டத்தில் உங்கள் அருகில்`, mapNote:'வரைபட இணைப்புகள் உங்கள் மாவட்டப் பெயருடன் Google Maps-இல் திறக்கும்.',
+  appT:n=>`விண்ணப்பித்தது: ${n}`, appOn:d=>`விண்ணப்பித்த தேதி ${d}`, appNoDate:'விண்ணப்பிக்கப்பட்டது', appNum:'எண்', appDue:n=>`விண்ணப்பித்து ${n} நாட்கள் ஆகின்றன. நிலையைச் சரிபாருங்கள், அல்லது விண்ணப்பித்த அலுவலகத்தில் கேளுங்கள்.`,
+  appWait:n=>`சுமார் ${n} நாட்களில் நிலையைச் சரிபாருங்கள்.`, checkStatus:'நிலையைச் சரிபார்', appEdit:'மாற்று', remind30:'30 நாளில் நினைவூட்டு', statusCal:n=>`விண்ணப்ப நிலையைச் சரிபாருங்கள்: ${n}`,
+  rel_spouse:'கணவர் அல்லது மனைவி', rel_son:'மகன்', rel_daughter:'மகள்', rel_father:'அப்பா', rel_mother:'அம்மா', rel_grand:'தாத்தா / பாட்டி', rel_other:'குடும்ப உறுப்பினர்',
+  famNone:'உங்கள் பட்டியலைத் தவிர கூடுதல் சரிபார்த்த திட்டங்கள் இல்லை. அவர்களின் வேலை போன்ற விவரங்களைச் சேர்த்துப் பாருங்கள்.', famBig:n=>`தேசியப் பட்டியலில் மேலும் ${n}`, fullDetails:'முழு விவரம்'});
+Object.assign(UI.ta, {askRead:'உங்கள் திட்டங்களை ஒவ்வொன்றாகப் படிக்கட்டுமா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.', noRead:'சரி. பின்னர் கேட்க, முடிவுகளைப் படிக்கும் பொத்தானைத் தொடுங்கள்.'});
 Object.assign(UI.ta, {rdNum:(i,n)=>`திட்டம்: ${i}.`, rdIntro:'உங்கள் திட்டங்களை ஒவ்வொன்றாகப் படிக்கிறேன்.', rdAsk:'அடுத்தது, விவரம், எப்படி விண்ணப்பிப்பது, அல்லது நிறுத்து என்று சொல்லுங்கள்.', rdAskShort:'அடுத்தது, விவரம், விண்ணப்பம், அல்லது நிறுத்து.',
   rdEnd:'இதுவே கடைசித் திட்டம். மீண்டும் பார்க்க அட்டையைத் தொடுங்கள்.', rdEmpty:'இன்னும் எந்தத் திட்டமும் பொருந்தவில்லை. மேலும் கேள்விகளுக்குப் பதில் சொல்லுங்கள்.', rdWhere:'விண்ணப்பிக்கும் இடம்', rdSite:'அதிகாரப்பூர்வ இணையதள இணைப்பு அட்டையில் உள்ளது.',
   rdBigApply:'அட்டையில் உள்ள அதிகாரப்பூர்வ இணைப்பைத் திறங்கள், அல்லது அருகிலுள்ள இ-சேவை மையத்தில் கேளுங்கள்.', rdBye:'சரி, நிறுத்தப்பட்டது.', rdTap:'பொத்தான்களைத் தொட்டுப் பயன்படுத்துங்கள்.',
@@ -1208,15 +1311,14 @@ async function startGuideMic(){
   if (!gRec) micText($('gMic'), false, 'gMic');
 }
 
-function openGuide(voice){ gi = 0; gHistory = []; gResume = null; gVoice = !!voice && !!SR; $('gMic').classList.toggle('hands', gVoice); $('guide').showModal(); showQ(); }
+function openGuide(voice){ askStop(); rdStop(); gi = 0; gHistory = []; gResume = null; gVoice = !!voice && !!SR; $('gMic').classList.toggle('hands', gVoice); $('guide').showModal(); showQ(); }
 function finishGuide(){
   gRec?.abort?.(); stopSpeech();
   $('guide').close();
   render();
   const ok_ = pendingOk; pendingOk = null;
   const doneMsg = () => (ok_ ? ok_() + ' ' : '') + T('done')(last.length) + (want !== 'all' ? ' ' + T('inSector')(last.filter(s => s.c === want).length, T(want)) : '');
-  if ($('gTalk').checked && gVoice && SR) startReader(true, doneMsg);
-  else if ($('gTalk').checked) sayNow(doneMsg);
+  if ($('gTalk').checked) askToRead(doneMsg, gVoice && !!SR);
   $('results').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
 $('guideBtn').addEventListener('click', () => openGuide(true));
@@ -1333,13 +1435,13 @@ $('doc').addEventListener('change', async () => {
 /* ---------- Application sheets (printed help sheets, made on this device) ---------- */
 const FM = window.CivicForms;
 const DLIST = (window.CivicParse && window.CivicParse.DISTRICTS) || [];
-const EXTRA = 'civicease-extra-v1', APPLIED = 'civicease-applied-v1', SHARE = 'civicease-share';
+const EXTRA = 'civicease-extra-v1', APPLIED = 'civicease-applied-v1', SHARE = 'civicease-share', APPS = 'civicease-apps-v1', FAMILY = 'civicease-family-v1';
 let extra = {}, applied = new Set(), sheetIds = [];
 Object.assign(UI.en, {sheetBtn:'Fill application sheet', appliedBtn:'Mark as applied', appliedYes:'Applied ✓', appliedTag:'Applied',
   sheetFor:n => `Application sheet: ${n}`, sheetAll:n => `Application sheets for ${n} schemes`});
 Object.assign(UI.ta, {sheetBtn:'விண்ணப்பத் தாளை நிரப்பு', appliedBtn:'விண்ணப்பித்தேன் எனக் குறி', appliedYes:'விண்ணப்பித்தது ✓', appliedTag:'விண்ணப்பித்தது',
   sheetFor:n => `விண்ணப்பத் தாள்: ${n}`, sheetAll:n => `${n} திட்டங்களுக்கான விண்ணப்பத் தாள்கள்`});
-function saveSide(){ try { const st = store(); st?.setItem(EXTRA, JSON.stringify(extra)); st?.setItem(APPLIED, JSON.stringify([...applied])); } catch {} }
+function saveSide(){ try { const st = store(); st?.setItem(EXTRA, JSON.stringify(extra)); st?.setItem(APPLIED, JSON.stringify([...applied])); st?.setItem(APPS, JSON.stringify(appInfo)); st?.setItem(FAMILY, JSON.stringify(family)); } catch {} }
 const distName = (k, l = lang) => (DLIST.find(d => d.k === k) || {})[l] || '';
 const sheetFields = ids => { const seen = new Set(), out = []; for (const f of [...FM.COMMON, ...ids.flatMap(id => FM.BY[id] || [])]) if (!seen.has(f.k)) { seen.add(f.k); out.push(f); } return out; };
 function prefill(f){
@@ -1399,7 +1501,7 @@ function sheetHtml(s){
 $('list').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.sheet) openSheet([b.dataset.sheet]);
-  if (b.dataset.applied) { const id = b.dataset.applied; applied.has(id) ? applied.delete(id) : applied.add(id); saveSide(); render(true); document.querySelector(`[data-applied="${id}"]`)?.focus(); }
+  if (b.dataset.applied) { const id = b.dataset.applied; if (!applied.has(id)) return openApp(id); applied.delete(id); delete appInfo[id]; saveSide(); render(true); report(); document.querySelector(`[data-applied="${id}"]`)?.focus(); }
 });
 $('sheetAll').addEventListener('click', () => openSheet(lastCore.map(s => s.id)));
 $('sheetClose').addEventListener('click', () => $('sheet').close());
@@ -1460,13 +1562,13 @@ $('lang-ta').addEventListener('click', () => setLang('ta'));
 $('remember').addEventListener('change', () => {
   try {
     localStorage.setItem('civicease-remember', $('remember').checked ? '1' : '0');
-    if (!$('remember').checked) [KEY, EXTRA, APPLIED].forEach(k => localStorage.removeItem(k));
+    if (!$('remember').checked) [KEY, EXTRA, APPLIED, APPS, FAMILY].forEach(k => localStorage.removeItem(k));
   } catch {}
   save(); saveSide();
 });
 $('forget').addEventListener('click', () => {
-  try { [KEY, EXTRA, APPLIED].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); }); localStorage.removeItem('civicease-remember'); } catch {}
-  extra = {}; applied = new Set();
+  try { [KEY, EXTRA, APPLIED, APPS, FAMILY].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); }); localStorage.removeItem('civicease-remember'); } catch {}
+  extra = {}; applied = new Set(); appInfo = {}; family = [];
   if ($('share').checked) { $('share').checked = false; forgetShared(); try { localStorage.removeItem(SHARE); } catch {} }
   $('remember').checked = false;
   want = 'all'; set(BLANK); $('said').value=''; $('filled').innerHTML=''; $('heard').textContent=''; $('q').value=''; $('ocrState').textContent='';
@@ -1483,6 +1585,197 @@ $('copy').addEventListener('click', async () => {
     + (cl.docs.length ? `\n\n${T('docs')}:\n` + cl.docs.map(d => `☐ ${X(CORE.DOCS[d.key])}`).join('\n') : '');
   try { await navigator.clipboard.writeText(txt); $('copied').textContent = T('copied'); } catch { $('copied').textContent = T('copyFail'); }
 });
+
+/* ---------- Simple words for the national list ---------- */
+const simpleOn = () => $('simple').checked;
+const fullBen = s => (lang === 'ta' && s.bt) || s.b;
+// A short, readable version of a long benefit text: drop headings, keep the first real sentence or two.
+function plainify(t){
+  t = String(t || '').replace(/\bRs\.?\s*/gi, '₹').replace(/\bINR\s*/g, '₹').replace(/₹\s+/g, '₹').replace(/\/-/g, '').replace(/[“”"]/g, '');
+  const parts = t.split(/;|\n/).map(x => x.trim().replace(/^[-•*\d.)\s]+(?=[A-Za-z₹])/, '')).filter(Boolean);
+  const heading = x => /:$/.test(x) || (x.split(/\s+/).length <= 4 && !/[\d₹%]/.test(x));
+  const keep = parts.filter(x => !heading(x)).map(x => x.replace(/^[A-Z][A-Za-z ]{2,30}:\s+(?=\S)/, m => /assistance|benefit|amount|subsidy|grant/i.test(m) ? '' : m));
+  let out = keep[0] || parts[0] || t;
+  for (const x of keep.slice(1)) { if (out.length > 70 || (out + '; ' + x).length > 150) break; out += '; ' + x; }
+  if (out.length > 160) out = out.slice(0, 160).replace(/\s+\S*$/, '') + '…';
+  return out.replace(/\s+([.,;])/g, '$1').replace(/\.$/, '') + (/[.…!?]$/.test(out) ? '' : '.');
+}
+function simpleBen(s){
+  if (lang === 'ta' && s.bt) return s.bt;
+  if (lang !== 'ta' && s.pe) return s.pe;
+  return plainify(s.b);
+}
+$('simple').addEventListener('change', () => { try { localStorage.setItem('civicease-simple', simpleOn() ? '1' : '0'); } catch {} render(true); });
+try { if (localStorage.getItem('civicease-simple') === '0') $('simple').checked = false; } catch {}
+
+/* ---------- When each scheme was last checked, and reporting mistakes ---------- */
+const longDate = d => d.toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', {day: 'numeric', month: 'long', year: 'numeric'});
+function ckHtml(s){
+  const d = new Date(s.ck || CORE.CHECKED);
+  if (isNaN(d)) return '';
+  const old = (Date.now() - d) / 864e5 > 180;
+  return `<small class="ck${old ? ' old' : ''}">${old ? '⚠ ' + esc(T('ckOld')(longDate(d))) : '✔ ' + esc(T('ckOn')(longDate(d)))}</small>`;
+}
+const reportBtn = (id, name) => `<button type="button" class="rep" data-report="${esc(id)}" data-rname="${esc(name)}">⚑ ${esc(T('repBtn'))}</button>`;
+let repTarget = null;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-report]'); if (!b) return;
+  repTarget = {scheme: b.dataset.report, name: b.dataset.rname};
+  $('repForm').reset(); $('repState').textContent = ''; $('repName').textContent = b.dataset.rname;
+  $('repDlg').showModal();
+});
+$('repClose').addEventListener('click', () => $('repDlg').close());
+$('repForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = $('repForm').querySelector('[name=rr]:checked'); if (!r || !repTarget) return;
+  const note = $('repNote').value.trim().slice(0, 300);
+  if (server) {
+    try {
+      const res = await fetch('api/feedback', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({sid, scheme: repTarget.scheme, name: repTarget.name, reason: r.value, note})});
+      if (res.ok) { $('repState').textContent = T('repThanks'); setTimeout(() => $('repDlg').close(), 1600); return; }
+    } catch {}
+  }
+  const txt = `CivicEase: ${T('repT')}\n${repTarget.name}\n${r.closest('label').textContent.trim()}${note ? '\n' + note : ''}`;
+  try { await navigator.clipboard.writeText(txt); $('repState').textContent = T('repCopied'); } catch { $('repState').textContent = T('repOffline'); }
+});
+
+/* ---------- Offices near you ---------- */
+const DIST_SITE = {kanchipuram: 'kancheepuram', kanyakumari: 'kanniyakumari', villupuram: 'viluppuram'};   // checked: each <name>.nic.in exists
+const MAPQ = {esevai: 'e-Sevai centre', csc: 'Common Service Centre', bank: 'bank', phc: 'Primary Health Centre', anganwadi: 'Anganwadi centre',
+  panchayat: 'Block Development Office', dic: 'District Industries Centre', gas: 'LPG gas agency', cmchis: 'Government Hospital'};
+const HELP = {pmjay: '14555', cmchis: '1800 425 3993', pmkisan: '155261', pmfby: '1800 180 1551', kcc: '1800 180 1551', eshram: '14434'};
+const telLink = n => `<a href="tel:${n.replace(/\D/g, '')}">${esc(n)}</a>`;
+const mapUrl = (q, d) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${q}, ${d.en} district, Tamil Nadu`);
+const helpHtml = s => HELP[s.id] ? `<small class="hl">📞 ${esc(T('helpline'))}: ${telLink(HELP[s.id])}</small>` : '';
+function renderOffices(cl){
+  const box = $('office'); if (!box) return;
+  if ($('state').value !== 'tn' || !cl.places.length) { box.innerHTML = ''; return; }
+  const d = DLIST.find(x => x.k === $('dist').value);
+  if (!d) { box.innerHTML = `<p class="hint">${esc(T('chooseDist'))} <button type="button" class="btn sec sm" data-godist="1">${esc(T('chooseDistBtn'))}</button></p>`; return; }
+  const items = cl.places.filter(({key}) => MAPQ[key]).map(({key}) =>
+    `<li><a href="${esc(mapUrl(MAPQ[key], d))}" target="_blank" rel="noopener">📍 ${esc(T('findNear')(optLabel(X(CORE.PLACES[key]))))}</a></li>`);
+  items.push(`<li><a href="https://${DIST_SITE[d.k] || d.k}.nic.in" target="_blank" rel="noopener">🏛 ${esc(T('distSite')(d[lang]))}</a></li>`);
+  items.push(`<li><a href="${esc(mapUrl('District Collectorate', d))}" target="_blank" rel="noopener">📍 ${esc(T('collectorate'))}</a></li>`);
+  items.push(`<li>📞 ${esc(T('cmHelp'))}: ${telLink('1100')}</li>`);
+  box.innerHTML = `<h4>${esc(T('nearT')(d[lang]))}</h4><ul class="offices">${items.join('')}</ul><p class="hint">${esc(T('mapNote'))}</p>`;
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-godist]')) { $('dist').focus(); $('dist').scrollIntoView({block: 'center'}); } });
+
+/* ---------- My applications ---------- */
+let appInfo = {}, appEditing = null;
+const todayIso = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+const daysSince = iso => Math.floor((new Date(todayIso() + 'T00:00:00') - new Date(iso + 'T00:00:00')) / 864e5);
+function openApp(id){
+  const s = S.find(x => x.id === id); if (!s) return;
+  appEditing = id;
+  const a = appInfo[id] || {};
+  $('appT').textContent = T('appT')(nameOf(s));
+  $('appNo').value = a.no || ''; $('appDate').value = a.date || todayIso(); $('appDate').max = todayIso();
+  $('appDlg').showModal(); $('appNo').focus();
+}
+$('appForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = appEditing; if (!id) return;
+  let date = $('appDate').value || todayIso(); if (date > todayIso()) date = todayIso();
+  applied.add(id); appInfo[id] = {no: $('appNo').value.trim().slice(0, 40), date};
+  saveSide(); $('appDlg').close(); render(true); report();
+  document.querySelector(`[data-applied="${id}"]`)?.focus();
+});
+$('appCancel').addEventListener('click', () => $('appDlg').close());
+$('appClose').addEventListener('click', () => $('appDlg').close());
+function statusIcs(id){
+  const s = S.find(x => x.id === id), a = appInfo[id]; if (!s || !a) return '';
+  const t = new Date(a.date + 'T00:00:00'); t.setDate(t.getDate() + 30);
+  if (t < new Date(todayIso() + 'T00:00:00')) t.setTime(new Date(todayIso() + 'T00:00:00').getTime() + 864e5);
+  const e = new Date(t); e.setDate(e.getDate() + 1);
+  const icsEsc = x => String(x).replace(/[\\;,]/g, c => '\\' + c).replace(/\n/g, '\\n');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const what = T('statusCal')(nameOf(s)), desc = (a.no ? `${T('appNum')}: ${a.no}. ` : '') + s.u;
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CivicEase//Reminders//EN', 'BEGIN:VEVENT', `UID:civicease-status-${id}@civicease.local`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${icsDate(t)}`, `DTEND;VALUE=DATE:${icsDate(e)}`, `SUMMARY:${icsEsc(what)}`, `DESCRIPTION:${icsEsc(desc)}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(what)}`, 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+function renderApps(){
+  const ids = [...applied].filter(id => S.some(s => s.id === id));
+  $('apps').hidden = !ids.length;
+  if (!ids.length) { $('appList').innerHTML = ''; return; }
+  $('appList').innerHTML = ids.map(id => {
+    const s = S.find(x => x.id === id), a = appInfo[id] || {};
+    const days = a.date ? daysSince(a.date) : null;
+    const when = a.date ? T('appOn')(longDate(new Date(a.date + 'T00:00:00'))) : T('appNoDate');
+    const due = days != null && days >= 30;
+    return `<li class="${due ? 'due' : ''}"><b>${esc(nameOf(s))}</b><br><small>${esc(when)}${a.no ? ` · ${esc(T('appNum'))}: ${esc(a.no)}` : ''}</small>
+      ${due ? `<p class="duemsg">⏰ ${esc(T('appDue')(days))}</p>` : days != null ? `<br><small>${esc(T('appWait')(30 - days))}</small>` : ''}
+      <div class="acts"><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(T('checkStatus'))} →</a>
+      <button type="button" class="btn sec sm" data-appedit="${id}">${esc(T('appEdit'))}</button>
+      ${a.date && !due ? `<button type="button" class="btn sec sm" data-appics="${id}">${esc(T('remind30'))}</button>` : ''}${helpHtml(s)}</div></li>`;
+  }).join('');
+}
+$('appList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.appedit) openApp(b.dataset.appedit);
+  if (b.dataset.appics) {
+    const txt = statusIcs(b.dataset.appics); if (!txt) return;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type: 'text/calendar'})); a.download = `civicease-${b.dataset.appics}-status.ics`;
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+});
+
+/* ---------- Family members ---------- */
+let family = [], famEditing = -1;
+const relName = r => T('rel_' + r);
+function memberProfile(m){
+  const v = k => $(k).value, num = k => v(k) === '' ? null : Number(v(k));
+  const p = {name: m.name || '', age: +m.age || 0, g: m.g || '', mar: m.mar || 'single', tn: v('state') === 'tn', rural: v('area') === 'rural',
+    inc: num('inc'), fam: num('fam'), ration: v('ration'), cat: v('cat'), occ: m.occ || '', dis: m.dis || 'none'};
+  p.pucca = $('pucca').checked; p.lpg = $('lpg').checked; p.dau = $('dau').checked;
+  p.land = m.occ === 'farmer' && $('land').checked;
+  p.tax = p.epf = p.exsvc = p.fg = false;
+  p.gs = !!m.gs && m.occ === 'student'; p.preg = !!m.preg && m.g === 'f';
+  return M.derive(p);
+}
+const memberLabel = m => `${m.name || relName(m.rel)}${m.age ? `, ${m.age}` : ''}`;
+function renderFamily(){
+  $('famList').innerHTML = family.map((m, i) => `<li><span>${esc(memberLabel(m))} <small>${esc(relName(m.rel))}</small></span><button type="button" class="btn sec sm" data-fedit="${i}">${esc(T('appEdit'))}</button></li>`).join('');
+  $('famRes').hidden = !family.length;
+  if (!family.length) { $('famOut').innerHTML = ''; return; }
+  const mine = new Set(lastCore.map(s => s.id)), mineBig = new Set(last.filter(s => !s.id).map(s => s.n));
+  $('famOut').innerHTML = family.map(m => {
+    const p = memberProfile(m);
+    const core = M.core(p, S).filter(x => x.r && !mine.has(x.s.id));
+    const big = BIG.map(s => ({s, r: M.fit(s, p)})).filter(x => x.r && !mineBig.has(x.s.n)).sort((a, b) => b.r.sc - a.r.sc);
+    const rows = core.map(({s, r}) => `<li><b>${esc(nameOf(s))}</b>: ${esc(X(s.b))}${r.why.length ? `<br><small>${esc(r.why.map(X).join(' · '))}</small>` : ''}</li>`);
+    return `<div class="fm"><h4>${esc(memberLabel(m))} <small>${esc(relName(m.rel))}</small></h4>
+      ${rows.length ? `<ul>${rows.join('')}</ul>` : `<p class="hint">${esc(T('famNone'))}</p>`}
+      ${big.length ? `<p class="hint">${esc(T('famBig')(big.length))}: ${esc(big.slice(0, 5).map(x => nameOf(x.s)).join(', '))}${big.length > 5 ? '…' : ''}</p>` : ''}</div>`;
+  }).join('');
+}
+function openMember(i){
+  famEditing = i;
+  const m = family[i] || {rel: 'mother', name: '', age: '', g: '', occ: '', mar: 'married', dis: 'none'};
+  $('fmG').innerHTML = $('gender').innerHTML; $('fmOcc').innerHTML = $('occ').innerHTML; $('fmMar').innerHTML = $('mar').innerHTML; $('fmDis').innerHTML = $('dis').innerHTML;
+  $('fmRel').value = m.rel; $('fmName').value = m.name || ''; $('fmAge').value = m.age || '';
+  $('fmG').value = m.g || ''; $('fmOcc').value = m.occ || ''; $('fmMar').value = m.mar || 'single'; $('fmDis').value = m.dis || 'none';
+  $('fmGs').checked = !!m.gs; $('fmPreg').checked = !!m.preg;
+  $('famDel').hidden = i < 0 || i >= family.length;
+  $('famDlg').showModal(); $('fmRel').focus();
+}
+$('famAdd').addEventListener('click', () => openMember(-1));
+$('famList').addEventListener('click', e => { const b = e.target.closest('[data-fedit]'); if (b) openMember(+b.dataset.fedit); });
+$('fmRel').addEventListener('change', () => {   // sensible gender for the relation
+  const g = {son: 'm', father: 'm', daughter: 'f', mother: 'f'}[$('fmRel').value]; if (g && !$('fmG').value) $('fmG').value = g;
+});
+$('famForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const age = +$('fmAge').value;
+  if (!(age >= 0 && age <= 120) || $('fmAge').value === '') { $('fmAge').focus(); return; }
+  const m = {rel: $('fmRel').value, name: $('fmName').value.trim().slice(0, 40), age, g: $('fmG').value, occ: $('fmOcc').value, mar: $('fmMar').value, dis: $('fmDis').value, gs: $('fmGs').checked, preg: $('fmPreg').checked};
+  if (famEditing >= 0 && famEditing < family.length) family[famEditing] = m; else if (family.length < 12) family.push(m);
+  saveSide(); $('famDlg').close(); render(true);
+  $('famRes').scrollIntoView({block: 'nearest'});
+});
+$('famDel').addEventListener('click', () => { if (famEditing >= 0) family.splice(famEditing, 1); saveSide(); $('famDlg').close(); render(true); });
+$('famClose').addEventListener('click', () => $('famDlg').close());
 
 /* ---------- Deadlines and reminders ---------- */
 // Only dates that recur every year and are published by the scheme; each tells people to confirm locally.
@@ -1532,6 +1825,61 @@ function downloadIcs(id){
 }
 $('list').addEventListener('click', e => { const b = e.target.closest('[data-ics]'); if (b) downloadIcs(b.dataset.ics); });
 
+/* ---------- Asking whether to read the schemes ---------- */
+let askRd = null;
+function readAnswer(text){
+  const t = String(text || '').toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  if (isRepeat(text)) return 'repeat';
+  if (/\b(no|nope|not now|later|don'?t|do not|no thanks|stop|skip)\b|வேண்டாம்|இல்லை|இல்ல|பிறகு|அப்புறம்|போதும்/.test(t)) return 'no';
+  if (YES.test(t) || /\b(read|ok|okay|please|go ahead|sure|yes please)\b|படி|படிங்க|சரி|ஆம்|ஆமா|சொல்லுங்க/.test(t)) return 'yes';
+  return null;
+}
+function askToRead(introFn, voice){
+  askStop(); rdStop();
+  const my = askRd = {tok: 0, quiet: 0, miss: 0, rec: null, voice};
+  $('askRead').hidden = false; $('arHeard').textContent = '';
+  const ask = pre => {
+    const t = ++my.tok;
+    my.rec?.abort?.(); my.rec = null;
+    stopSpeech();
+    sayNow(() => (pre ? pre() + ' ' : '') + T('askRead')).then(async () => {
+      if (askRd !== my || t !== my.tok || !my.voice) return;
+      await waitSpeechDone();
+      if (askRd !== my || t !== my.tok) return;
+      my.rec = listen({continuous: false, accept: x => readAnswer(x) ? 350 : 0, quietMs: 900,
+        onStart: () => { $('arHeard').textContent = T('speakNow'); },
+        onText: x => { $('arHeard').textContent = x; },
+        onError: err => { if (/not-allowed|unsupported/.test(err)) { my.voice = false; voiceError($('arHeard'), err); } },
+        onEnd: () => { my.rec = null; },
+        onFinal: (x, alts) => {
+          if (askRd !== my || t !== my.tok) return;
+          if (!x) { if (my.quiet++ < 1) ask(); else $('arHeard').textContent = T('rdTap'); return; }
+          const a = readAnswer(x) || alts.map(readAnswer).find(Boolean);
+          if (a === 'repeat') return ask();
+          if (!a) { $('arHeard').textContent = `“${x}” — ${T('notUnderstood')}`; if (my.miss++ < 2) ask(); return; }
+          $('arHeard').textContent = `“${x}”`;
+          answerRead(a === 'yes');
+        }});
+    });
+  };
+  ask(introFn);
+}
+function answerRead(yes){
+  const voice = askRd ? askRd.voice : false;
+  askStop();
+  if (yes) startReader(voice || !!SR);
+  else if ($('gTalk').checked) setTimeout(() => sayNow(() => T('noRead')), 150);
+}
+function askStop(){
+  if (!askRd) return;
+  askRd.tok++; askRd.rec?.abort?.(); askRd = null;
+  stopSpeech();
+  $('askRead').hidden = true;
+}
+$('arYes').addEventListener('click', () => answerRead(true));
+$('arNo').addEventListener('click', () => answerRead(false));
+
 /* ---------- Reading the schemes one by one ---------- */
 let rd = null;
 const shortText = (t, n = 170) => { t = String(t || '').split(/(?<=[.;])\s/)[0]; return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t; };
@@ -1563,7 +1911,7 @@ function rdMoreSpeech(s){
 function rdApplySpeech(s){
   if (s.w && CORE.PLACES[s.w]) {
     const steps = (window.CivicForms && window.CivicForms.STEPS[s.w]) || [];
-    return `${T('rdWhere')}: ${optLabel(X(CORE.PLACES[s.w]))}. ${steps.map(X).join(' ')} ${T('rdSite')} ${T('rdAskShort')}`;
+    return `${T('rdWhere')}: ${optLabel(X(CORE.PLACES[s.w]))}. ${steps.map(X).join(' ')} ${HELP[s.id] ? `${T('helpline')}: ${HELP[s.id]}.` : ''} ${T('rdSite')} ${T('rdAskShort')}`;
   }
   return `${T('rdBigApply')} ${T('rdAskShort')}`;
 }
@@ -1623,6 +1971,7 @@ function rdDo(c){
   rdShow(rd.i + 1);
 }
 function startReader(voice, introFn){
+  askStop();
   rdStop();
   const list = readList.slice();
   rd = {list, i: 0, tok: 0, voice: !!voice && !!SR, rec: null, quiet: 0, last: null};
@@ -1684,16 +2033,16 @@ try {
 const IDLE_MS = 120000, IDLE_WARN = 20;
 let lastActive = Date.now(), idleLeft = 0;
 function kioskReset(){
-  try { rdStop(); gRec?.abort?.(); fRec?.abort?.(); rec?.abort?.(); stopSpeech(); } catch {}
-  try { [KEY, EXTRA, APPLIED].forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); } catch {}
+  try { askStop(); rdStop(); gRec?.abort?.(); fRec?.abort?.(); rec?.abort?.(); stopSpeech(); } catch {}
+  try { [KEY, EXTRA, APPLIED, APPS, FAMILY].forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); } catch {}
   location.reload();
 }
-const busy = () => !!(gRec || fRec || rec || (rd && rd.rec) || clipBusy || (synth && synth.speaking));
+const busy = () => !!(gRec || fRec || rec || (rd && rd.rec) || (askRd && askRd.rec) || clipBusy || (synth && synth.speaking));
 const hasDetails = () => FIELDS.some(k => { const e = $(k); return e && (e.type === 'checkbox' ? e.checked : String(e.value) !== String(BLANK[k] ?? '')); })
-  || want !== 'all' || [...document.querySelectorAll('dialog')].some(d => d.open && d.id !== 'idleDlg' && d.id !== 'welcome');
+  || want !== 'all' || family.length > 0 || applied.size > 0 || [...document.querySelectorAll('dialog')].some(d => d.open && d.id !== 'idleDlg' && d.id !== 'welcome');
 if (kiosk) {
   document.body.classList.add('kiosk');
-  try { localStorage.setItem('civicease-remember', '0'); [KEY, EXTRA, APPLIED].forEach(k => localStorage.removeItem(k)); } catch {}
+  try { localStorage.setItem('civicease-remember', '0'); [KEY, EXTRA, APPLIED, APPS, FAMILY].forEach(k => localStorage.removeItem(k)); } catch {}
   document.body.insertAdjacentHTML('afterbegin', `<div class="kbar"><span data-t="kioskBar">Shared computer: your details are cleared after 2 minutes without use.</span><button type="button" class="btn sec sm" id="kioskClear" data-t="kioskClear">Finish and clear now</button></div>`);
   EN.kioskBar ??= 'Shared computer: your details are cleared after 2 minutes without use.'; EN.kioskClear ??= 'Finish and clear now'; EN.kioskOff ??= 'Turn off kiosk mode';
   $('kioskClear').addEventListener('click', kioskReset);
@@ -1707,7 +2056,7 @@ if (kiosk) {
   $('idleStay').addEventListener('click', () => { idleLeft = 0; lastActive = Date.now(); $('idleDlg').close(); });
   $('idleClear').addEventListener('click', kioskReset);
 }
-window.CivicVoice = Object.assign(window.CivicVoice || {}, {voiceCommand, summaryInterpret, rdCmd, icsText, qrSvg, kiosk: () => kiosk, idle: ms => { lastActive = Date.now() - ms; }});
+window.CivicVoice = Object.assign(window.CivicVoice || {}, {readAnswer, voiceCommand, summaryInterpret, rdCmd, icsText, qrSvg, kiosk: () => kiosk, idle: ms => { lastActive = Date.now() - ms; }});
 
 /* ---------- Every Tamil sentence the page can speak (read by tools/make_tamil_audio.py) ---------- */
 window.__civicTamilTexts = () => {
@@ -1716,7 +2065,7 @@ window.__civicTamilTexts = () => {
   try {
     const add = (...xs) => xs.forEach(x => { if (x) out.push(...segSplit(x)); });
     QS.forEach(qd => add(questionSpeech(qd), X(qd.q), qd.hint && X(qd.hint)));
-    ['sayYesNo', 'notUnderstood', 'checkSay', 'checkAsk', 'whichQ', 'cantChange', 'rdIntro', 'rdAsk', 'rdAskShort', 'rdEnd', 'rdEmpty', 'rdWhere', 'rdSite', 'rdBigApply', 'rdBye', 'yes', 'no', 'why', 'docs', 'choices'].forEach(k => add(T(k)));
+    ['askRead', 'noRead', 'helpline', 'sayYesNo', 'notUnderstood', 'checkSay', 'checkAsk', 'whichQ', 'cantChange', 'rdIntro', 'rdAsk', 'rdAskShort', 'rdEnd', 'rdEmpty', 'rdWhere', 'rdSite', 'rdBigApply', 'rdBye', 'yes', 'no', 'why', 'docs', 'choices'].forEach(k => add(T(k)));
     add(T('okSay')('x'), T('done')(1), T('rdNum')(1, 2));
     CATS.forEach(c => add(T('inSector')(1, T(c)), T('inSector')(0, T(c))));
     document.querySelectorAll('#form select').forEach(sel => [...sel.options].forEach(o => { if (o.value) add(optLabel(optName(o)), optName(o)); }));
@@ -1751,10 +2100,12 @@ try {
 $('remember').checked = remember;
 $('dist').insertAdjacentHTML('beforeend', DLIST.map(d => `<option value="${d.k}">${esc(d.en)}</option>`).join(''));
 try {
-  if (!remember) [EXTRA, APPLIED].forEach(k => localStorage.removeItem(k));
+  if (!remember) [EXTRA, APPLIED, APPS, FAMILY].forEach(k => localStorage.removeItem(k));
   const st = remember ? localStorage : sessionStorage;
   extra = JSON.parse(st.getItem(EXTRA)) || {};
   applied = new Set((JSON.parse(st.getItem(APPLIED)) || []).filter(id => S.some(s => s.id === id)));
+  appInfo = Object.fromEntries(Object.entries(JSON.parse(st.getItem(APPS)) || {}).filter(([id]) => applied.has(id)));
+  family = (JSON.parse(st.getItem(FAMILY)) || []).filter(m => m && typeof m === 'object').slice(0, 12);
   $('share').checked = localStorage.getItem(SHARE) === '1';
 } catch {}
 set({...BLANK, ...(saved || {})});

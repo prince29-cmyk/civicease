@@ -107,6 +107,11 @@ footer p{max-width:85ch;margin:0 0 8px}
       <div style="overflow-x:auto"><table id="schemes"></table></div>
     </section>
 
+    <section class="box" id="fbBox">
+      <div class="head"><div><h2>Reported problems with scheme information</h2><p class="sub">From “Report wrong information” on scheme cards. Long numbers and e-mail addresses in notes are hidden automatically.</p></div></div>
+      <div style="overflow-x:auto"><table id="feedback"></table></div>
+    </section>
+
     <section class="box">
       <div class="head"><div><h2>Who is being missed</h2><p class="sub">Share of eligible scheme matches that were applied for, by group.</p></div></div>
       <div class="cols" id="groups"></div>
@@ -202,7 +207,22 @@ async function load(){
       ? `${num(s.demo_records)} of these ${num(s.demo_records + s.real_records)} records are synthetic demo data made for testing (the “applied” rates in them are made up). Untick “Include demo data” to see only real visits (${num(s.real_records)}).`
       : `Showing only real visits (${num(s.real_records)}). ${num(s.demo_records)} demo records are left out.`;
     kpis(s); districts(s); gaps(s); schemes(s); groups(s);
+    loadFeedback();
   } catch { $('err').hidden = false; }
+}
+
+const REASON = {elig: 'Who can apply is wrong', benefit: 'Benefit or amount is wrong', link: 'Link doesn’t work', closed: 'Closed or renamed', other: 'Something else'};
+async function loadFeedback(){
+  const t = $('feedback');
+  try {
+    const r = await fetch('api/feedback', {cache: 'no-store'}); if (!r.ok) throw 0;
+    const {items} = await r.json();
+    const e = x => String(x).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    t.innerHTML = items.length
+      ? '<thead><tr><th scope="col">Scheme</th><th scope="col">Problem</th><th scope="col" class="n">Reports</th><th scope="col">Latest</th><th scope="col">Recent notes</th></tr></thead><tbody>'
+        + items.map(i => `<tr><td>${e(i.name)}</td><td>${e(REASON[i.reason] || i.reason)}</td><td class="n">${i.count}</td><td>${e(i.last)}</td><td>${i.notes.map(n => `<div>“${e(n)}”</div>`).join('')}</td></tr>`).join('') + '</tbody>'
+      : '<tbody><tr><td>No problems reported yet.</td></tr></tbody>';
+  } catch { t.innerHTML = '<tbody><tr><td>Could not load reports.</td></tr></tbody>'; }
 }
 
 // Tooltip: whole row is the hit target; follows the pointer, or sits by the focused row.

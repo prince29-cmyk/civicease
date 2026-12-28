@@ -28,7 +28,7 @@ class ServerTest(unittest.TestCase):
 
     def setUp(self):
         with server.Handler.store.db as db:
-            db.execute("DELETE FROM visits"); db.execute("DELETE FROM elig")
+            db.execute("DELETE FROM visits"); db.execute("DELETE FROM elig"); db.execute("DELETE FROM feedback")
 
     def req(self, path, body=None, headers=None):
         data = None if body is None else (body if isinstance(body, bytes) else json.dumps(body).encode())
@@ -115,6 +115,31 @@ class ServerTest(unittest.TestCase):
         s = self.req("/api/stats?dist=salem")[1]
         self.assertEqual((s["visits"], s["dist"], s["districts"]), (3, "salem", []))
         self.assertEqual(self.req("/api/stats?dist=atlantis")[0], 400)
+
+
+    def test_feedback_saved_and_masked(self):
+        code, _ = self.req("/api/feedback", {"sid": "abcdefgh-1", "scheme": "pmkisan", "name": "PM-KISAN", "reason": "benefit",
+                                             "note": "Amount is now 9000. My Aadhaar 1234 5678 9012, call 9876543210 or a@b.com"})
+        self.assertEqual(code, 204)
+        code, body = self.req("/api/feedback")
+        item = body["items"][0]
+        self.assertEqual((item["name"], item["reason"], item["count"]), ("PM-KISAN", "benefit", 1))
+        note = item["notes"][0]
+        self.assertIn("9000", note)
+        for secret in ("1234 5678 9012", "9876543210", "a@b.com"):
+            self.assertNotIn(secret, note)
+
+    def test_feedback_rejects_bad_input(self):
+        for body in ({"sid": "abcdefgh-1", "name": "X scheme", "reason": "spam"},
+                     {"sid": "bad", "name": "X scheme", "reason": "other"},
+                     {"sid": "abcdefgh-1", "scheme": "nosuch", "name": "X scheme", "reason": "other"},
+                     {"sid": "abcdefgh-1", "name": "", "reason": "other"}):
+            self.assertEqual(self.req("/api/feedback", body)[0], 400, body)
+
+    def test_feedback_limit_per_visit(self):
+        for i in range(server.MAX_REPORTS_PER_VISIT):
+            self.assertEqual(self.req("/api/feedback", {"sid": "abcdefgh-2", "name": f"Scheme {i}", "reason": "link"})[0], 204)
+        self.assertEqual(self.req("/api/feedback", {"sid": "abcdefgh-2", "name": "One more", "reason": "link"})[0], 429)
 
 
 if __name__ == "__main__":

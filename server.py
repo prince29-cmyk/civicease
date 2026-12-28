@@ -11,6 +11,9 @@ What is stored, only for visitors who tick "Share anonymous counts":
 district, age group, gender, community, rural or urban, job type, income band
 (low/mid/high), which hand-checked schemes match, which were marked applied,
 and the day. No name, exact age, exact income, documents, IP address or time of day.
+
+"Report a problem" on a scheme card stores the scheme, a reason and a short note (long numbers
+and e-mail addresses in the note are masked), shown on the dashboard so the data can be fixed.
 """
 import argparse, datetime, json, random, re, sqlite3, subprocess, sys, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -33,6 +36,8 @@ ENUMS = {
     "inc": {"", "low", "mid", "high"},
 }
 SID = re.compile(r"^[A-Za-z0-9-]{8,40}$")
+REASONS = {"elig", "benefit", "link", "closed", "other"}
+MAX_REPORTS_PER_VISIT = 20
 
 
 class Store:
@@ -45,6 +50,7 @@ class Store:
               CREATE TABLE IF NOT EXISTS visits (sid TEXT PRIMARY KEY, day TEXT, dist TEXT, age TEXT, g TEXT, cat TEXT,
                 area TEXT, occ TEXT, inc TEXT, nat INTEGER, demo INTEGER DEFAULT 0);
               CREATE TABLE IF NOT EXISTS elig (sid TEXT, scheme TEXT, applied INTEGER, PRIMARY KEY (sid, scheme));
+              CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY, day TEXT, sid TEXT, scheme TEXT, name TEXT, reason TEXT, note TEXT);
             """)
 
     def save(self, r, demo=0):
@@ -66,6 +72,22 @@ class Store:
             self.db.execute("DELETE FROM elig WHERE sid IN (SELECT sid FROM visits WHERE demo=1)")
             n = self.db.execute("DELETE FROM visits WHERE demo=1").rowcount
         return n
+
+    def add_feedback(self, f):
+        with self.lock, self.db:
+            if self.db.execute("SELECT COUNT(*) FROM feedback WHERE sid=?", (f["sid"],)).fetchone()[0] >= MAX_REPORTS_PER_VISIT:
+                return False
+            self.db.execute("INSERT INTO feedback (day, sid, scheme, name, reason, note) VALUES (?,?,?,?,?,?)",
+                            (datetime.date.today().isoformat(), f["sid"], f["scheme"], f["name"], f["reason"], f["note"]))
+        return True
+
+    def feedback(self):
+        rows = self.q("SELECT name, scheme, reason, COUNT(*), MAX(day) FROM feedback GROUP BY name, reason ORDER BY COUNT(*) DESC, MAX(day) DESC LIMIT 100")
+        out = []
+        for name, scheme, reason, n, last in rows:
+            notes = [r[0] for r in self.q("SELECT note FROM feedback WHERE name=? AND reason=? AND note<>'' ORDER BY id DESC LIMIT 3", (name, reason))]
+            out.append({"name": name, "scheme": scheme, "reason": reason, "count": n, "last": last, "notes": notes})
+        return {"items": out}
 
     def q(self, sql, args=()):
         with self.lock:
@@ -131,6 +153,28 @@ class Store:
         }
 
 
+def clean_text(v, n):
+    """Printable text only, single spaces, at most n characters."""
+    v = re.sub(r"[\x00-\x1f\x7f]+", " ", str(v or ""))
+    return re.sub(r"\s+", " ", v).strip()[:n]
+
+
+def mask(note):
+    """Hide things a person might type by mistake: long numbers (Aadhaar, phone, account) and e-mail addresses."""
+    note = re.sub(r"\S+@\S+", "[e-mail removed]", note)
+    return re.sub(r"\d[\d\s-]{4,}\d", lambda m: "[number removed]" if len(re.sub(r"\D", "", m.group())) >= 6 else m.group(), note)
+
+
+def clean_feedback(data):
+    if not isinstance(data, dict):
+        return None
+    sid, scheme, reason = str(data.get("sid", "")), str(data.get("scheme", "")), str(data.get("reason", ""))
+    name = clean_text(data.get("name"), 160)
+    if not SID.match(sid) or reason not in REASONS or len(name) < 2 or (scheme and scheme not in SCHEME_IDS):
+        return None
+    return {"sid": sid, "scheme": scheme, "name": name, "reason": reason, "note": mask(clean_text(data.get("note"), 300))}
+
+
 def clean_report(data):
     """Return a validated record, or None. Anything unexpected is rejected."""
     if not isinstance(data, dict) or not SID.match(str(data.get("sid", ""))):
@@ -188,6 +232,8 @@ class Handler(SimpleHTTPRequestHandler):
             if dist and dist not in ENUMS["dist"]:
                 return self.json(400, {"error": "unknown district"})
             return self.json(200, self.store.stats(demo=qs.get("demo", ["1"])[0] != "0", dist=dist or None))
+        if u.path == "/api/feedback":
+            return self.json(200, self.store.feedback())
         # Never serve the database, the server code, tests, or hidden folders.
         p = u.path.lower()
         if p.startswith(("/data", "/tests", "/tools", "/.")) or p.endswith((".py", ".db", ".json")) and p != "/package.json":
@@ -211,6 +257,13 @@ class Handler(SimpleHTTPRequestHandler):
             if not r:
                 return self.json(400, {"error": "invalid report"})
             self.store.save(r)
+            return self.json(204)
+        if u.path == "/api/feedback":
+            f = clean_feedback(data)
+            if not f:
+                return self.json(400, {"error": "invalid report"})
+            if not self.store.add_feedback(f):
+                return self.json(429, {"error": "too many reports"})
             return self.json(204)
         if u.path == "/api/forget":
             sid = str(data.get("sid", "")) if isinstance(data, dict) else ""
